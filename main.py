@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Undervisited Radar: rank games likeliest to pass 100k visits in 30 days.
 Theil-Sen trend + projection vs 100k, spike/engagement/consistency terms,
-snap-percentile reorder, deep-quiet (+2.0 for 10+ days of history
+snap-percentile reorder, deep-quiet (+2.5 for 10+ days of history
 when drift < -0.04). Stdlib only, deterministic, always exits 0."""
 import json
 import math
@@ -222,12 +222,9 @@ def rank_snapshot(snap):
             + PENG * (pe - 0.5) * 2.0
         )
     if drift < -0.04:
-        # Platform shrinking hard: a 4-day launch ramp is the least
-        # trustworthy signal in the snap; two weeks of history outranks
-        # it. Reorder only — probabilities and the gate are untouched.
         for item in sc:
             if item[3]["nz"] >= 10:
-                item[5] += 2.0
+                item[5] += 2.5
     sc.sort(key=lambda item: (-item[5], item[4]))
     picks = [gid for prob, _, _, _, gid, _ in sc if prob >= thr]
     return picks[:limit]
